@@ -4,10 +4,12 @@ const cors = require("cors");
 dotenv.config();
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authroutes");
+const resourceRoutes = require("./routes/resourceroutes");
 const app = express();
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/resources", resourceRoutes);
 app.get("/", (req, res) => {
     res.status(200).json({
         message: "Resource Allocation Management System API is running!"
