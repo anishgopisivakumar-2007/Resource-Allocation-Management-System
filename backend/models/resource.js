@@ -1,28 +1,34 @@
-const Resource = require("../models/resource");
-const createResource = async (req, res) => {
-    try {
-        const { resourceName, description, category } = req.body;
-        if (!resourceName || !category) {
-            return res.status(400).json({
-                message: "Resource name and category are required"
-            });
+const mongoose = require("mongoose");
+const resourceSchema = new mongoose.Schema(
+    {
+        resourceName: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        description: {
+            type: String,
+            trim: true
+        },
+        category: {
+            type: String,
+            required: true,
+            trim: true
+        },
+        availabilityStatus: {
+            type: String,
+            enum: ["AVAILABLE", "ALLOCATED"],
+            default: "AVAILABLE"
+        },
+        createdBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true
         }
-        const resource = await Resource.create({
-            resourceName,
-            description,
-            category,
-            createdBy: req.user._id
-        });
-        return res.status(201).json({
-            message: "Resource created successfully",
-            resource
-        });
-    } catch (error) {
-        console.error("Create resource error:", error);
-
-        return res.status(500).json({
-            message: "Server error while creating resource"
-        });
+    },
+    {
+        timestamps: true,
+        collection: "RESOURCES"
     }
-};
-module.exports = { createResource };
+);
+module.exports = mongoose.model("Resource", resourceSchema);
