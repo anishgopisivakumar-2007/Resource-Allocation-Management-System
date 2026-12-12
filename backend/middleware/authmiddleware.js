@@ -38,7 +38,16 @@ const authorizeAdmin = (req, res, next) => {
         message: "Access denied. Admin privileges required."
     });
 };
+const authorizeUser = (req, res, next) => {
+    if (req.user && req.user.role === "USER") {
+        return next();
+    }
+    return res.status(403).json({
+        message: "Access denied. User privileges required."
+    });
+};
 module.exports = {
     protect,
-    authorizeAdmin
+    authorizeAdmin,
+    authorizeUser
 };
