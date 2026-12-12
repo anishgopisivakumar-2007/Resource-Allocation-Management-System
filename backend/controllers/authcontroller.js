@@ -2,6 +2,13 @@ const RevokedToken = require("../models/revokedtoken");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
+const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    maxAge: 24 * 60 * 60 * 1000,
+    path: "/"
+};
 const registerUser = async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -80,9 +87,9 @@ const loginUser = async (req, res) => {
         );
         user.lastLoginAt = new Date();
         await user.save();
+        res.cookie("token", token, cookieOptions);
         return res.status(200).json({
             message: "Login successful",
-            token,
             user: {
                 id: user._id,
                 name: user.name,
@@ -99,33 +106,36 @@ const loginUser = async (req, res) => {
 };
 const logoutUser = async (req, res) => {
     try {
-        const authHeader = req.headers.authorization;
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        const token = req.cookies?.token;
+        if (!token) {
             return res.status(401).json({
                 message: "Token missing"
             });
         }
-        const token = authHeader.split(" ")[1];
-        const decoded = jwt.decode(token);
-        if (!decoded || !decoded.exp) {
-            return res.status(401).json({
-                message: "Invalid token"
-            });
-        }
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
         await RevokedToken.create({
             token,
             userId: req.user._id,
             expiresAt: new Date(decoded.exp * 1000)
+        });
+        res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            path: "/"
         });
         return res.status(200).json({
             message: "Logout successful"
         });
     } catch (error) {
         console.error("Logout error:", error);
-
         return res.status(500).json({
             message: "Server error during logout"
         });
     }
 };
-module.exports = { registerUser, loginUser, logoutUser };
+module.exports = {
+    registerUser,
+    loginUser,
+    logoutUser
+};
