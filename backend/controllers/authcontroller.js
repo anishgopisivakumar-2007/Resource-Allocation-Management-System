@@ -134,8 +134,34 @@ const logoutUser = async (req, res) => {
         });
     }
 };
+const getCurrentUser = async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id)
+            .select("name email role isActive");
+
+        if (!user || !user.isActive) {
+            return res.status(401).json({
+                message: "User not found or account inactive"
+            });
+        }
+        return res.status(200).json({
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
+        });
+    } catch (error) {
+        console.error("Get current user error:", error);
+        return res.status(500).json({
+            message: "Server error while fetching user"
+        });
+    }
+};
 module.exports = {
     registerUser,
     loginUser,
-    logoutUser
+    logoutUser,
+    getCurrentUser
 };
