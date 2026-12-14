@@ -130,7 +130,6 @@ const approveAllocationRequest = async (req, res) => {
         );
         if (!resource) {
             const existingResource = await Resource.findById(resourceId);
-
             if (!existingResource) {
                 return res.status(404).json({
                     message: "Requested resource not found"
@@ -278,7 +277,6 @@ const rejectAllocationRequest = async (req, res) => {
         });
     } catch (error) {
         console.error("Reject allocation request error:", error);
-
         if (error.name === "CastError") {
             return res.status(400).json({
                 message: "Invalid allocation request ID"
@@ -289,10 +287,54 @@ const rejectAllocationRequest = async (req, res) => {
         });
     }
 };
+const getMyAllocations = async (req, res) => {
+    try {
+        const allocations = await Allocation.find({
+            userId: req.user._id,
+            allocationStatus: "ACTIVE"
+        })
+            .populate("resourceId", "resourceName description category availabilityStatus")
+            .populate("requestId", "purpose requestStatus requestedAt")
+            .sort({ allocatedAt: -1 });
+        return res.status(200).json({
+            message: "Your active allocations retrieved successfully",
+            count: allocations.length,
+            allocations
+        });
+    } catch (error) {
+        console.error("Get my allocations error:", error);
+        return res.status(500).json({
+            message: "Server error while retrieving your allocations"
+        });
+    }
+};
+const getCurrentAllocations = async (req, res) => {
+    try {
+        const allocations = await Allocation.find({
+            allocationStatus: "ACTIVE"
+        })
+            .populate("userId", "name email")
+            .populate("resourceId", "resourceName description category availabilityStatus")
+            .populate("requestId", "purpose requestStatus requestedAt")
+            .sort({ allocatedAt: -1 });
+        return res.status(200).json({
+            message: "Current active allocations retrieved successfully",
+            count: allocations.length,
+            allocations
+        });
+    } catch (error) {
+        console.error("Get current allocations error:", error);
+        return res.status(500).json({
+            message: "Server error while retrieving current allocations"
+        });
+    }
+};
 module.exports = {
     createAllocationRequest,
     getMyAllocationRequests,
     getAllAllocationRequests,
     approveAllocationRequest,
-    rejectAllocationRequest
+    rejectAllocationRequest,
+    getMyAllocations,
+    getCurrentAllocations
 };
