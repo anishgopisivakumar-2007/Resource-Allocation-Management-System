@@ -1,0 +1,225 @@
+.admin-container {
+  min-height: 100vh;
+  background: #f8fafc;
+  color: #172033;
+}
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 6%;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+.admin-header h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1e293b;
+}
+.admin-header p {
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 13px;
+}
+.admin-header button {
+  padding: 11px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-header button:hover {
+  background: #1d4ed8;
+}
+.admin-content {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 36px 24px;
+}
+.admin-welcome {
+  margin-bottom: 35px;
+}
+.admin-welcome h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+  color: #0f172a;
+}
+.admin-welcome p {
+  color: #64748b;
+  font-size: 15px;
+}
+.admin-section {
+  margin-bottom: 38px;
+}
+.admin-section h2 {
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #1e293b;
+}
+.admin-section h3 {
+  font-size: 17px;
+  margin: 22px 0 14px;
+  color: #334155;
+}
+.admin-resource-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 600px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 30px;
+}
+.admin-resource-form input,
+.admin-resource-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 14px;
+  color: #172033;
+  background: #ffffff;
+}
+.admin-resource-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+.admin-resource-form input:focus,
+.admin-resource-form textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+.admin-resource-form button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-resource-form button:hover {
+  background: #1d4ed8;
+}
+.admin-resource-form button[type="button"] {
+  background: #64748b;
+}
+.admin-resource-form button[type="button"]:hover {
+  background: #475569;
+}
+.admin-table-container {
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+.admin-table-container table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 750px;
+}
+.admin-table-container th,
+.admin-table-container td {
+  padding: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 14px;
+  vertical-align: top;
+}
+.admin-table-container th {
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 700;
+}
+.admin-table-container td {
+  color: #475569;
+  line-height: 1.6;
+}
+.admin-table-container tr:last-child td {
+  border-bottom: none;
+}
+.admin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 180px;
+}
+.admin-actions textarea {
+  width: 100%;
+  min-height: 65px;
+  resize: vertical;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 12px;
+}
+.admin-actions textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+.admin-actions button {
+  padding: 9px 13px;
+  border: none;
+  border-radius: 7px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.approve-button {
+  background: #16a34a;
+}
+.approve-button:hover {
+  background: #15803d;
+}
+.reject-button {
+  background: #dc2626;
+}
+.reject-button:hover {
+  background: #b91c1c;
+}
+.admin-empty {
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  color: #64748b;
+}
+.error-message {
+  color: #dc2626;
+  margin-bottom: 15px;
+}
+.success-message {
+  color: #16a34a;
+  margin-bottom: 15px;
+}
+@media (max-width: 600px) {
+  .admin-header {
+    padding: 18px 20px;
+  }
+  .admin-header h1 {
+    font-size: 18px;
+  }
+  .admin-content {
+    padding: 25px 16px;
+  }
+  .admin-welcome h2 {
+    font-size: 24px;
+  }
+  .admin-section h2 {
+    font-size: 19px;
+  }
+  .admin-resource-form {
+    padding: 16px;
+  }
+}
