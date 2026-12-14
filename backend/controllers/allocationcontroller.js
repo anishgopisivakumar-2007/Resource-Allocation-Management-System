@@ -102,6 +102,7 @@ const approveAllocationRequest = async (req, res) => {
     let allocation = null;
     let resourceId = null;
     try {
+        const remarks = req.body?.remarks?.trim() || "";
         const request = await AllocationRequest.findById(req.params.id);
         if (!request) {
             return res.status(404).json({
@@ -125,7 +126,7 @@ const approveAllocationRequest = async (req, res) => {
                 }
             },
             {
-                new: true
+                returnDocument: "after"
             }
         );
         if (!resource) {
@@ -160,7 +161,7 @@ const approveAllocationRequest = async (req, res) => {
                     review: {
                         reviewedBy: req.user._id,
                         decision: "APPROVED",
-                        remarks: req.body.remarks || "",
+                        remarks,
                         reviewedAt: new Date()
                     }
                 },
@@ -170,12 +171,12 @@ const approveAllocationRequest = async (req, res) => {
                         previousStatus: "PENDING",
                         newStatus: "APPROVED",
                         performedBy: req.user._id,
-                        remarks: req.body.remarks || "Request approved"
+                        remarks: remarks || "Request approved"
                     }
                 }
             },
             {
-                new: true,
+                returnDocument: "after",
                 runValidators: true
             }
         );
