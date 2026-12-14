@@ -5,7 +5,9 @@ const {
     getMyAllocationRequests,
     getAllAllocationRequests,
     approveAllocationRequest,
-    rejectAllocationRequest
+    rejectAllocationRequest,
+    getMyAllocations,
+    getCurrentAllocations
 } = require("../controllers/allocationcontroller");
 const {
     protect,
@@ -17,4 +19,6 @@ router.get("/my-requests", protect, authorizeUser, getMyAllocationRequests);
 router.get("/requests", protect, authorizeAdmin, getAllAllocationRequests);
 router.patch("/requests/:id/approve", protect, authorizeAdmin, approveAllocationRequest);
 router.patch("/requests/:id/reject", protect, authorizeAdmin, rejectAllocationRequest);
+router.get("/my-allocations", protect, authorizeUser, getMyAllocations);
+router.get("/current", protect, authorizeAdmin, getCurrentAllocations);
 module.exports = router;
