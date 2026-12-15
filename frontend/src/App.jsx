@@ -12,6 +12,45 @@ import UserDashboard from "./pages/UserDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import api from "./services/api";
 import "./App.css";
+function ProtectedRoute({ allowedRole, children }) {
+  const [status, setStatus] = useState("loading");
+  const [userRole, setUserRole] = useState("");
+  useEffect(() => {
+    let active = true;
+    const verifyUser = async () => {
+      try {
+        const response = await api.get("/auth/me");
+        if (active) {
+          setUserRole(response.data.user.role);
+          setStatus("authenticated");
+        }
+      } catch (error) {
+        if (active) {
+          setStatus("unauthenticated");
+        }
+      }
+    };
+    verifyUser();
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (status === "loading") {
+    return <div className="auth-container">Verifying access...</div>;
+  }
+  if (status === "unauthenticated") {
+    return <Navigate to="/login" replace />;
+  }
+  if (userRole !== allowedRole) {
+    return (
+      <Navigate
+        to={userRole === "ADMIN" ? "/admin" : "/dashboard"}
+        replace
+      />
+    );
+  }
+  return children;
+}
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -24,18 +63,14 @@ function Login() {
     setError("");
     setLoading(true);
     try {
-      const response = await api.post("/auth/login", {
-        email,
-        password
-      });
+      const response = await api.post("/auth/login", { email, password });
       const role = response.data.user.role;
       navigate(role === "ADMIN" ? "/admin" : "/dashboard", {
         replace: true
       });
     } catch (error) {
       setError(
-        error.response?.data?.message ||
-        "Login failed. Please try again."
+        error.response?.data?.message || "Login failed. Please try again."
       );
     } finally {
       setLoading(false);
@@ -45,17 +80,12 @@ function Login() {
     <div className="auth-container">
       <div className="auth-card">
         <div className="brand">
-          Resource Allocation<br />
-          Management System
+          Resource Allocation<br />Management System
         </div>
         <h1>Welcome back</h1>
-        <p className="subtitle">
-          Sign in 
-        </p>
+        <p className="subtitle">Sign in</p>
         {location.state?.message && (
-          <p className="success-message">
-            {location.state.message}
-          </p>
+          <p className="success-message">{location.state.message}</p>
         )}
         {error && <p className="error-message">{error}</p>}
         <form onSubmit={handleLogin}>
@@ -98,15 +128,10 @@ function Register() {
     setError("");
     setLoading(true);
     try {
-      await api.post("/auth/register", {
-        name,
-        email,
-        password
-      });
+      await api.post("/auth/register", { name, email, password });
+
       navigate("/login", {
-        state: {
-          message: "Registration successful. Please log in."
-        }
+        state: { message: "Registration successful. Please log in." }
       });
     } catch (error) {
       setError(
@@ -121,8 +146,7 @@ function Register() {
     <div className="auth-container">
       <div className="auth-card">
         <div className="brand">
-          Resource Allocation<br />
-          Management System
+          Resource Allocation<br />Management System
         </div>
         <h1>Create account</h1>
         <p className="subtitle">
@@ -165,57 +189,11 @@ function Register() {
     </div>
   );
 }
-function ProtectedRoute({ allowedRole, children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    let isMounted = true;
-    const verifyUser = async () => {
-      try {
-        const response = await api.get("/auth/me");
-
-        if (isMounted) {
-          setUser(response.data.user);
-        }
-      } catch (error) {
-        if (isMounted) {
-          setUser(null);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-    verifyUser();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-  if (loading) {
-    return <div className="auth-container">Verifying access...</div>;
-  }
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-  if (user.role !== allowedRole) {
-    return (
-      <Navigate
-        to={user.role === "ADMIN" ? "/admin" : "/dashboard"}
-        replace
-      />
-    );
-  }
-  return children;
-}
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route
-          path="/"
-          element={<Navigate to="/login" replace />}
-        />
+        <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route
@@ -234,10 +212,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="*"
-          element={<Navigate to="/login" replace />}
-        />
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );
